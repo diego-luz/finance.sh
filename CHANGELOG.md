@@ -14,6 +14,7 @@ Mudanças na `main` depois da 0.1.0, ainda sem versão.
 
 ### Added
 
+- Recorrências: a tela mostra a soma das despesas e das receitas ativas.
 - Landing page no GitHub Pages (`site/`), publicada pelo workflow `pages.yml`.
 - `POST /goals/{id}/contributions`: soma (ou retira) um valor da meta no servidor.
 - Campos que aceitam valor negativo (saldo inicial e aporte de meta) têm um botão `+/−`, porque o teclado numérico do celular não tem o sinal de menos.

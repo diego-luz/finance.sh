@@ -1,5 +1,5 @@
 import { formatDateShort } from '@/lib/date';
-import type { RecurrenceFrequency } from '@/types';
+import type { RecurrenceFrequency, RecurrenceRule } from '@/types';
 
 /** Plural noun for each frequency unit (pt-BR). */
 const unitPlural: Record<RecurrenceFrequency, string> = {
@@ -53,4 +53,20 @@ export function summarizeSchedule(
     return `${adverb[frequency]}${when}.`;
   }
   return `A cada ${n} ${unitPlural[frequency]}${when}.`;
+}
+
+/**
+ * Plain sum, in cents, of the ACTIVE rules, split by type. Amounts are added as
+ * listed, without converting different frequencies to a common period.
+ */
+export function sumActiveRecurrences(
+  rules: Pick<RecurrenceRule, 'type' | 'amount' | 'active'>[],
+): Record<RecurrenceRule['type'], { total: number; count: number }> {
+  const sums = { income: { total: 0, count: 0 }, expense: { total: 0, count: 0 } };
+  for (const rule of rules) {
+    if (!rule.active) continue;
+    sums[rule.type].total += rule.amount;
+    sums[rule.type].count += 1;
+  }
+  return sums;
 }
