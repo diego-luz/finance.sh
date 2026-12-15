@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Plus, Repeat, Play, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Repeat, Play, Pencil, Trash2, TrendingDown, TrendingUp } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
 import {
   Button,
@@ -12,6 +12,7 @@ import {
   Tr,
   Td,
   SkeletonRows,
+  StatCard,
 } from '@/components/ui';
 import { RecurrenceFormModal } from '@/components/forms/RecurrenceFormModal';
 import {
@@ -24,8 +25,12 @@ import {
 import { cn } from '@/lib/cn';
 import { Money } from '@/components/Money';
 import { formatDateShort } from '@/lib/date';
-import { humanizeFrequency } from '@/lib/recurrence';
+import { humanizeFrequency, sumActiveRecurrences } from '@/lib/recurrence';
 import type { RecurrenceRule, RecurrenceRulePayload } from '@/types';
+
+function activeCaption(count: number): string {
+  return count === 1 ? '1 recorrência ativa' : `${count} recorrências ativas`;
+}
 
 /** Build the full payload from a rule (used by the inline active toggle). */
 function toPayload(rule: RecurrenceRule, active: boolean): RecurrenceRulePayload {
@@ -167,6 +172,7 @@ export function RecurrencesPage() {
   const [editing, setEditing] = useState<RecurrenceRule | null>(null);
 
   const list = recurrences ?? [];
+  const sums = sumActiveRecurrences(list);
   const cols = readOnly ? 8 : 9;
 
   const openCreate = () => {
@@ -214,6 +220,25 @@ export function RecurrencesPage() {
           )
         }
       />
+
+      {list.length > 0 && (
+        <div className="mb-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <StatCard
+            label="Total de despesas"
+            value={<Money value={sums.expense.total} />}
+            icon={TrendingDown}
+            tone="red"
+            caption={activeCaption(sums.expense.count)}
+          />
+          <StatCard
+            label="Total de receitas"
+            value={<Money value={sums.income.total} />}
+            icon={TrendingUp}
+            tone="primary"
+            caption={activeCaption(sums.income.count)}
+          />
+        </div>
+      )}
 
       <Card className="p-0">
         {isLoading ? (
