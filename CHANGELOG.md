@@ -22,6 +22,7 @@ Mudanças na `main` depois da 0.1.0, ainda sem versão.
 - Dependências atualizadas (golang-jwt, x/crypto, x/net, x/text, excelize, pgx, chi) e Go 1.26+; alertas de code scanning zerados, com os riscos aceitos e com validade no `.trivyignore` (PRs #5 e #6).
 - Canal de vulnerabilidades pelo reporte privado do GitHub (PR #8).
 - Dependências com vulnerabilidades corrigidas (PR #11): excelize 2.11.1 no backend; zod 4, `@hookform/resolvers` 5, follow-redirects e fast-uri no frontend.
+- Go 1.27.5 no CI e na imagem Docker, com versão fixa, e golang.org/x/net 0.64.0: corrige GO-2026-7037, GO-2026-7038, GO-2026-7039 e GO-2026-7052 (consumo excessivo de CPU e memória).
 
 ### Fixed
 
