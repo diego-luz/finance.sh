@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Plus, Target, MoreVertical, Pencil, Trash2, PlusCircle, CalendarClock } from 'lucide-react';
 import { PageHeader } from '@/components/PageHeader';
-import { Button, Card, EmptyState, SkeletonCard, Modal, Input } from '@/components/ui';
+import { Button, Card, EmptyState, SkeletonCard, Modal, MoneyInput } from '@/components/ui';
 import { GoalFormModal } from '@/components/forms/GoalFormModal';
 import { Money } from '@/components/Money';
 import { useGoals, useDeleteGoal, useUpdateGoal, useIsViewer } from '@/hooks';
@@ -147,8 +147,8 @@ function AddValueModal({
 }) {
   const update = useUpdateGoal();
   const {
-    register,
     handleSubmit,
+    control,
     reset,
     formState: { errors },
   } = useForm<AddValues>({ resolver: zodResolver(addSchema), defaultValues: { amount: '' } });
@@ -189,14 +189,18 @@ function AddValueModal({
       }
     >
       <form id="add-value-form" onSubmit={handleSubmit(onSubmit)} className="space-y-2" noValidate>
-        <Input
-          label="Valor do aporte"
-          placeholder="0,00"
-          inputMode="decimal"
-          rightAddon="R$"
-          autoFocus
-          error={errors.amount?.message}
-          {...register('amount')}
+        <Controller
+          control={control}
+          name="amount"
+          render={({ field }) => (
+            <MoneyInput
+              label="Valor do aporte"
+              autoFocus
+              error={errors.amount?.message}
+              allowNegative
+              {...field}
+            />
+          )}
         />
         {goal && (
           <p className="text-xs text-gray-400">

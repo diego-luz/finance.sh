@@ -36,6 +36,7 @@ Mudanças na `main` depois da 0.1.0, ainda sem versão.
 
 ### Changed
 
+- Campos de valor (lançamentos, recorrências, orçamentos, metas, contas e cartões) mostram a moeda enquanto se digita (`10000` ou `100,00` viram `R$ 100,00`) e seguem a moeda da organização.
 - README enxuto, com instalação, configuração, funcionalidades e roadmap em `docs/` (PR #7).
 - `npm audit` no CI bloqueia só as dependências de produção (PR #4).
 - Frontend com testes de unidade (Vitest).

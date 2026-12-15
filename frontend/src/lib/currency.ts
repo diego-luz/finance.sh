@@ -164,6 +164,20 @@ export function parseCurrencyToCents(
   return Math.round(value * 100);
 }
 
+/** Longest amount accepted while typing; keeps values exact as JS numbers. */
+const MAX_AMOUNT_DIGITS = 13;
+
+/**
+ * Read typed digits as an amount that fills from the right, e.g. "12345" ->
+ * 12345 cents (R$ 123,45). Non-digits are ignored and so are digits past the
+ * limit. Zero-decimal currencies (JPY) have no cents to fill: "1234" -> ¥1,234.
+ */
+export function digitsToCents(input: string, currency: string = activeCurrency): number {
+  const digits = input.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_AMOUNT_DIGITS);
+  const minorUnits = Number(digits || 0);
+  return minorUnits * 10 ** (2 - fractionDigitsFor(currency));
+}
+
 /** Convert integer cents to a plain decimal string suitable for an input value. */
 export function centsToInput(cents: number, currency: string = activeCurrency): string {
   if (cents === 0 || cents == null) return '';

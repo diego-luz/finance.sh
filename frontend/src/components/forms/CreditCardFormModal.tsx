@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Modal, Input, Button, ColorPicker } from '@/components/ui';
+import { Modal, Input, MoneyInput, Button, ColorPicker } from '@/components/ui';
 import { useCreateCreditCard, useUpdateCreditCard } from '@/hooks';
 import { centsToInput, parseCurrencyToCents } from '@/lib/currency';
 import type { CreditCard } from '@/types';
@@ -113,13 +113,12 @@ export function CreditCardFormModal({ open, onClose, creditCard }: Props) {
           error={errors.name?.message}
           {...register('name')}
         />
-        <Input
-          label="Limite"
-          placeholder="0,00"
-          inputMode="decimal"
-          rightAddon="R$"
-          error={errors.limit?.message}
-          {...register('limit')}
+        <Controller
+          control={control}
+          name="limit"
+          render={({ field }) => (
+            <MoneyInput label="Limite" error={errors.limit?.message} {...field} />
+          )}
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Input
