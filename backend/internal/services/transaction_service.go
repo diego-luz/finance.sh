@@ -186,6 +186,10 @@ func (s *TransactionService) Create(orgID uuid.UUID, req dto.TransactionRequest)
 // original amount exactly. Parcela i (1..N) is dated baseDate + (i-1) months and
 // described as "<desc> (i/N)". When a credit card is set, each parcela's DueDate
 // is the invoice due date for that parcela's month (card cycle).
+//
+// Paid applies to the FIRST parcela only (the one settled at purchase); the
+// others are still to come. On a credit card none is paid: parcels there are
+// settled by paying the invoice.
 func (s *TransactionService) createInstallmentGroup(orgID uuid.UUID, req dto.TransactionRequest) (*entities.Transaction, error) {
 	// Validate references and map the request onto a template entity. The template
 	// carries the resolved account/category/card/contact ids; each parcela clones it.
@@ -241,12 +245,14 @@ func (s *TransactionService) createInstallmentGroup(orgID uuid.UUID, req dto.Tra
 			Amount:             amount,
 			Description:        installmentDescription(req.Description, i, n),
 			Date:               date,
-			Paid:               false,
 			Recurring:          false,
 			Notes:              tmpl.Notes,
 			InstallmentGroupID: &groupID,
 			InstallmentNumber:  i,
 			InstallmentTotal:   n,
+		}
+		if i == 1 && card == nil {
+			p.Paid, p.PaidAt = tmpl.Paid, tmpl.PaidAt
 		}
 		// Due date: when on a card, use the invoice cycle for the parcela's month;
 		// otherwise fall back to any explicit DueDate offset by the same months.

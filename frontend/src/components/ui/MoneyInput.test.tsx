@@ -1,7 +1,7 @@
 import { act, useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it } from 'vitest';
-import { parseCurrencyToCents, setActiveCurrency } from '@/lib/currency';
+import { SUPPORTED_CURRENCIES, parseCurrencyToCents, setActiveCurrency } from '@/lib/currency';
 import { MoneyInput } from './MoneyInput';
 
 (globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true;
@@ -133,4 +133,32 @@ it('drops the minus sign by default', () => {
   expect(shown(input)).toBe('R$ 50,00');
   paste(input, '-10');
   expect(shown(input)).toBe('R$ 10,00');
+});
+
+it('the sign button switches the sign without a minus key', () => {
+  const input = mount('', true);
+  const button = document.querySelector('button')!;
+  const press = () => act(() => button.click());
+  press();
+  type(input, '5000');
+  expect(shown(input)).toBe('-R$ 50,00');
+  expect(button.getAttribute('aria-pressed')).toBe('true');
+  press();
+  expect(parseCurrencyToCents(form)).toBe(5000);
+  expect(button.getAttribute('aria-pressed')).toBe('false');
+});
+
+it('has no sign button when negatives are not allowed', () => {
+  mount();
+  expect(document.querySelector('button')).toBeNull();
+});
+
+it.each(SUPPORTED_CURRENCIES.map((c) => c.code))('types and erases a negative in %s', (code) => {
+  setActiveCurrency(code);
+  const input = mount('', true);
+  type(input, '-12345');
+  const typed = parseCurrencyToCents(form);
+  expect([-12345, -1234500]).toContain(typed);
+  backspace(input);
+  expect(parseCurrencyToCents(form)).toBe(typed === -12345 ? -1234 : -123400);
 });

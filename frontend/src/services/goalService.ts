@@ -10,5 +10,9 @@ export const goalService = {
   update: (id: string, payload: GoalPayload) =>
     unwrap<Goal>(api.put<ApiEnvelope<Goal>>(`/goals/${id}`, payload)),
 
+  /** Adds `amount` cents to the goal on the server; negative withdraws. */
+  contribute: (id: string, amount: number) =>
+    unwrap<Goal>(api.post<ApiEnvelope<Goal>>(`/goals/${id}/contributions`, { amount })),
+
   remove: (id: string) => api.delete(`/goals/${id}`),
 };

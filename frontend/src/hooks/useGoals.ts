@@ -46,6 +46,22 @@ export function useUpdateGoal() {
   });
 }
 
+export function useContributeToGoal() {
+  const orgId = useAuthStore((s) => s.currentOrgId);
+  const queryClient = useQueryClient();
+  const toast = useToast();
+
+  return useMutation({
+    mutationFn: ({ id, amount }: { id: string; amount: number }) =>
+      goalService.contribute(id, amount),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.goals(orgId) });
+      toast.success('Meta atualizada.');
+    },
+    onError: (err: ApiRequestError) => toast.error(err.message),
+  });
+}
+
 export function useDeleteGoal() {
   const orgId = useAuthStore((s) => s.currentOrgId);
   const queryClient = useQueryClient();

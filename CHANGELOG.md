@@ -15,6 +15,9 @@ Mudanças na `main` depois da 0.1.0, ainda sem versão.
 ### Added
 
 - Landing page no GitHub Pages (`site/`), publicada pelo workflow `pages.yml`.
+- `POST /goals/{id}/contributions`: soma (ou retira) um valor da meta no servidor.
+- Campos que aceitam valor negativo (saldo inicial e aporte de meta) têm um botão `+/−`, porque o teclado numérico do celular não tem o sinal de menos.
+- Testes de integração com Postgres no CI: lançamentos, parcelas, saldos, faturas e metas.
 
 ### Security
 
@@ -26,6 +29,11 @@ Mudanças na `main` depois da 0.1.0, ainda sem versão.
 ### Fixed
 
 - Sessão: renovação coordenada entre abas, sem logout por 429 ou falta de rede, troca de senha mantendo a sessão atual.
+- Parcelamento: a opção "Pago" era ignorada; agora marca a primeira parcela como paga (no cartão, as parcelas continuam sendo pagas pela fatura). A prévia mostra o valor exato da primeira parcela, e o formulário aceita até 420 parcelas, como a API.
+- Metas: aportes simultâneos não se perdem mais; a soma é feita no banco.
+- O aviso de cookies cobria, de forma invisível, o botão de salvar lançamentos até ser respondido.
+- Transferências, orçamentos e metas: valor zero é recusado já no formulário.
+- Cadastro e configuração inicial oferecem as 15 moedas suportadas (faltavam 7).
 - Lançamentos: parcelas respeitam o fim do mês, transferência exige conta de destino, `paid_at` acompanha o pago.
 - Relatórios: extrato e PDF mensal sem o dia 1 do mês seguinte; datas não aparecem mais um dia antes em UTC-3.
 - Recorrência: sem duplicar em execuções simultâneas, sem mudar de dia no fim do mês, sem gerar em conta ou organização excluída.

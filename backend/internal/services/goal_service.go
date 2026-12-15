@@ -1,11 +1,16 @@
 package services
 
 import (
+	"errors"
+
 	"github.com/finance-sh/finance-sh/internal/dto"
 	"github.com/finance-sh/finance-sh/internal/entities"
 	"github.com/finance-sh/finance-sh/internal/repositories"
 	"github.com/google/uuid"
 )
+
+// ErrGoalWithdrawal: the amount taken out is more than the goal has saved.
+var ErrGoalWithdrawal = errors.New("o valor retirado é maior que o acumulado na meta")
 
 type GoalService struct {
 	goals *repositories.GoalRepository
@@ -66,6 +71,23 @@ func (s *GoalService) Update(orgID, id uuid.UUID, req dto.GoalRequest) (*dto.Goa
 	}
 	if err := s.goals.Update(g); err != nil {
 		return nil, err
+	}
+	d := goalDTO(g)
+	return &d, nil
+}
+
+// Contribute adds an amount to the goal's current amount (negative withdraws).
+func (s *GoalService) Contribute(orgID, id uuid.UUID, amount int64) (*dto.GoalDTO, error) {
+	changed, err := s.goals.AddAmount(orgID, id, amount)
+	if err != nil {
+		return nil, err
+	}
+	g, err := s.goals.FindByID(orgID, id)
+	if err != nil {
+		return nil, err
+	}
+	if !changed {
+		return nil, ErrGoalWithdrawal
 	}
 	d := goalDTO(g)
 	return &d, nil

@@ -167,6 +167,13 @@ cd backend
 go test ./... -count=1 -race -short      # o mesmo que o CI roda
 ```
 
+Os testes de integração precisam de um Postgres descartável, com nome de banco terminado em `_test`; sem a variável abaixo, eles são pulados:
+
+```bash
+docker run --rm -d -p 5434:5432 -e POSTGRES_PASSWORD=test -e POSTGRES_DB=finance_sh_test postgres:16-alpine
+TEST_DATABASE_URL='postgres://postgres:test@localhost:5434/finance_sh_test?sslmode=disable' go test ./...
+```
+
 Cobertura alvo: novos services com lógica não-trivial **devem** ter teste de unidade. Handlers podem ser cobertos via `httptest`.
 
 ### Frontend
