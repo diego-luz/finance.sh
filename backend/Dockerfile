@@ -34,7 +34,7 @@ ENV VITE_LANDING_URL=${VITE_LANDING_URL}
 RUN npm run build
 
 # ---- stage 2: build the Go binary (with the SPA embedded) ------------------
-FROM golang:1.27-alpine AS build
+FROM golang:1.27.5-alpine AS build
 WORKDIR /src
 
 # Cache module downloads separately from the source tree.
