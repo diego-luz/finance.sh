@@ -7,7 +7,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { Button, Card, EmptyState, SkeletonCard, Modal, MoneyInput } from '@/components/ui';
 import { GoalFormModal } from '@/components/forms/GoalFormModal';
 import { Money } from '@/components/Money';
-import { useGoals, useDeleteGoal, useUpdateGoal, useIsViewer } from '@/hooks';
+import { useGoals, useContributeToGoal, useDeleteGoal, useIsViewer } from '@/hooks';
 import { parseCurrencyToCents } from '@/lib/currency';
 import { formatDate } from '@/lib/date';
 import type { Goal } from '@/types';
@@ -132,7 +132,10 @@ function GoalCard({
 }
 
 const addSchema = z.object({
-  amount: z.string().min(1, 'Informe o valor'),
+  amount: z
+    .string()
+    .min(1, 'Informe o valor')
+    .refine((v) => parseCurrencyToCents(v) !== 0, 'O valor não pode ser zero'),
 });
 type AddValues = z.infer<typeof addSchema>;
 
@@ -145,7 +148,7 @@ function AddValueModal({
   onClose: () => void;
   goal: Goal | null;
 }) {
-  const update = useUpdateGoal();
+  const contribute = useContributeToGoal();
   const {
     handleSubmit,
     control,
@@ -159,15 +162,10 @@ function AddValueModal({
 
   const onSubmit = (values: AddValues) => {
     if (!goal) return;
-    const added = parseCurrencyToCents(values.amount);
-    const payload = {
-      name: goal.name,
-      target_amount: goal.target_amount,
-      current_amount: goal.current_amount + added,
-      deadline: goal.deadline,
-      color: goal.color,
-    };
-    update.mutate({ id: goal.id, payload }, { onSuccess: onClose });
+    contribute.mutate(
+      { id: goal.id, amount: parseCurrencyToCents(values.amount) },
+      { onSuccess: onClose },
+    );
   };
 
   return (
@@ -182,7 +180,7 @@ function AddValueModal({
           <Button variant="ghost" onClick={onClose} type="button">
             Cancelar
           </Button>
-          <Button type="submit" form="add-value-form" loading={update.isPending}>
+          <Button type="submit" form="add-value-form" loading={contribute.isPending}>
             Adicionar
           </Button>
         </>
@@ -204,7 +202,7 @@ function AddValueModal({
         />
         {goal && (
           <p className="text-xs text-gray-400">
-            Acumulado atual: <Money value={goal.current_amount} />
+            Acumulado atual: <Money value={goal.current_amount} />. Para retirar, use um valor negativo.
           </p>
         )}
       </form>

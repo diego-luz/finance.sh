@@ -11,7 +11,10 @@ import { applyApiFieldErrors } from '@/lib/formErrors';
 
 const schema = z.object({
   name: z.string().min(1, 'Informe o nome da meta'),
-  target_amount: z.string().min(1, 'Informe o valor alvo'),
+  target_amount: z
+    .string()
+    .min(1, 'Informe o valor alvo')
+    .refine((v) => parseCurrencyToCents(v) > 0, 'O valor deve ser maior que zero'),
   current_amount: z.string(),
   deadline: z.string().optional(),
   color: z.string().min(1),

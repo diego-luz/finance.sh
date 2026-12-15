@@ -16,10 +16,18 @@ import {
   useUpdateTransaction,
 } from '@/hooks';
 import { categorizationService } from '@/services';
-import { centsToInput, formatCurrency, parseCurrencyToCents } from '@/lib/currency';
+import {
+  centsToInput,
+  formatCurrency,
+  parseCurrencyToCents,
+  splitInstallments,
+} from '@/lib/currency';
 import { toInputDate, toISODate } from '@/lib/date';
 import type { Transaction, TransactionType } from '@/types';
 import { applyApiFieldErrors } from '@/lib/formErrors';
+
+/** Same limit as the backend. */
+const MAX_INSTALLMENTS = 420;
 
 const schema = z
   .object({
@@ -34,14 +42,14 @@ const schema = z
     contact_id: z.string().optional(),
     paid: z.boolean(),
     notes: z.string().optional(),
-    installments: z.coerce.number<number>().int().min(1).max(360),
+    installments: z.coerce.number<number>().int().min(1).max(MAX_INSTALLMENTS),
     tag_ids: z.array(z.string()),
   })
   .refine(
     (v) => v.type !== 'transfer' || (v.transfer_account_id && v.transfer_account_id.length > 0),
     { message: 'Selecione a conta de destino', path: ['transfer_account_id'] },
   )
-  .refine((v) => v.type === 'transfer' || parseCurrencyToCents(v.amount) > 0, {
+  .refine((v) => parseCurrencyToCents(v.amount) > 0, {
     message: 'O valor deve ser maior que zero',
     path: ['amount'],
   });
@@ -160,8 +168,8 @@ export function TransactionFormModal({ open, onClose, transaction }: Props) {
   // The "Parcelar" control only makes sense for new expenses.
   const canInstallment = !isEdit && type === 'expense';
   const amountCents = parseCurrencyToCents(amountInput ?? '');
-  const perInstallment =
-    installments > 1 && amountCents > 0 ? Math.floor(amountCents / installments) : 0;
+  const isInstallment = canInstallment && installments > 1;
+  const parcels = splitInstallments(amountCents, installments);
 
   useEffect(() => {
     if (open) {
@@ -355,7 +363,7 @@ export function TransactionFormModal({ open, onClose, transaction }: Props) {
             render={({ field }) => {
               const value = Number(field.value) || 1;
               const setValue = (n: number) =>
-                field.onChange(Math.max(1, Math.min(360, n)));
+                field.onChange(Math.max(1, Math.min(MAX_INSTALLMENTS, n)));
               return (
                 <div>
                   <label className="mb-1.5 block text-sm font-medium text-gray-700 dark:text-gray-300">
@@ -375,7 +383,7 @@ export function TransactionFormModal({ open, onClose, transaction }: Props) {
                       type="number"
                       inputMode="numeric"
                       min={1}
-                      max={360}
+                      max={MAX_INSTALLMENTS}
                       value={value}
                       onChange={(e) => setValue(parseInt(e.target.value, 10) || 1)}
                       className="input-base w-20 text-center tabular-nums"
@@ -384,15 +392,17 @@ export function TransactionFormModal({ open, onClose, transaction }: Props) {
                     <button
                       type="button"
                       onClick={() => setValue(value + 1)}
-                      disabled={value >= 360}
+                      disabled={value >= MAX_INSTALLMENTS}
                       className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-gray-300 text-gray-600 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-ink-border dark:text-gray-300 dark:hover:bg-ink-elevated"
                       aria-label="Aumentar parcelas"
                     >
                       <Plus className="h-4 w-4" />
                     </button>
-                    {installments > 1 && perInstallment > 0 && (
+                    {isInstallment && parcels.others > 0 && (
                       <span className="money-sensitive ml-1 text-sm font-medium text-primary">
-                        {installments}x de {formatCurrency(perInstallment)}
+                        {parcels.first === parcels.others
+                          ? `${installments}x de ${formatCurrency(parcels.others)}`
+                          : `1x de ${formatCurrency(parcels.first)} + ${installments - 1}x de ${formatCurrency(parcels.others)}`}
                       </span>
                     )}
                   </div>
@@ -414,8 +424,11 @@ export function TransactionFormModal({ open, onClose, transaction }: Props) {
               className="h-4 w-4 rounded border-gray-300 text-primary focus:ring-primary dark:border-ink-border dark:bg-ink-elevated"
               {...register('paid')}
             />
-            {type === 'income' ? 'Recebido' : 'Pago'}
+            {isInstallment ? 'Primeira parcela já paga' : type === 'income' ? 'Recebido' : 'Pago'}
           </label>
+          {isInstallment && (
+            <p className="text-xs text-gray-400">As outras parcelas ficam em aberto.</p>
+          )}
         </div>
 
         <div>

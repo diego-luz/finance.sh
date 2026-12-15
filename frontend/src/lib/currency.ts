@@ -19,7 +19,8 @@ export interface SupportedCurrency {
 /**
  * Static list of supported currencies, mirroring the backend set. Used at
  * registration (unauthenticated, so GET /currencies is unavailable) and as a
- * fallback elsewhere. Keep in sync with the backend's supported list.
+ * fallback elsewhere. Same list and order as the backend's internal/money
+ * (currency.test.ts checks it).
  */
 export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
   { code: 'BRL', name: 'Real brasileiro', symbol: 'R$' },
@@ -28,8 +29,15 @@ export const SUPPORTED_CURRENCIES: SupportedCurrency[] = [
   { code: 'GBP', name: 'Libra esterlina', symbol: '£' },
   { code: 'ARS', name: 'Peso argentino', symbol: '$' },
   { code: 'CLP', name: 'Peso chileno', symbol: '$' },
+  { code: 'COP', name: 'Peso colombiano', symbol: '$' },
   { code: 'MXN', name: 'Peso mexicano', symbol: '$' },
+  { code: 'PEN', name: 'Sol peruano', symbol: 'S/' },
+  { code: 'UYU', name: 'Peso uruguaio', symbol: '$U' },
+  { code: 'PYG', name: 'Guarani paraguaio', symbol: '₲' },
   { code: 'JPY', name: 'Iene japonês', symbol: '¥' },
+  { code: 'CAD', name: 'Dólar canadense', symbol: 'C$' },
+  { code: 'AUD', name: 'Dólar australiano', symbol: 'A$' },
+  { code: 'CHF', name: 'Franco suíço', symbol: 'CHF' },
 ];
 
 /**
@@ -45,6 +53,13 @@ const currencyLocale: Record<string, string> = {
   ARS: 'es-AR',
   CLP: 'es-CL',
   MXN: 'es-MX',
+  COP: 'es-CO',
+  PEN: 'es-PE',
+  UYU: 'es-UY',
+  PYG: 'es-PY',
+  CAD: 'en-CA',
+  AUD: 'en-AU',
+  CHF: 'de-CH',
 };
 
 const DEFAULT_CURRENCY = 'BRL';
@@ -134,7 +149,7 @@ export function parseCurrencyToCents(
   if (!input) return 0;
 
   // Strip everything except digits, comma, dot and minus.
-  let cleaned = input.replace(/[^0-9,.-]/g, '').trim();
+  let cleaned = input.replace(/−/g, '-').replace(/[^0-9,.-]/g, '').trim();
   if (!cleaned) return 0;
 
   const hasComma = cleaned.includes(',');
@@ -176,6 +191,15 @@ export function digitsToCents(input: string, currency: string = activeCurrency):
   const digits = input.replace(/\D/g, '').replace(/^0+/, '').slice(0, MAX_AMOUNT_DIGITS);
   const minorUnits = Number(digits || 0);
   return minorUnits * 10 ** (2 - fractionDigitsFor(currency));
+}
+
+/**
+ * Split an amount into installments the way the backend does: equal parts in
+ * whole cents, with the remainder added to the first one.
+ */
+export function splitInstallments(cents: number, count: number): { first: number; others: number } {
+  const others = Math.floor(cents / count);
+  return { first: cents - others * (count - 1), others };
 }
 
 /** Convert integer cents to a plain decimal string suitable for an input value. */

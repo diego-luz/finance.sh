@@ -21,6 +21,16 @@ func (r *GoalRepository) Update(g *entities.Goal) error {
 	return r.db.Save(g).Error
 }
 
+// AddAmount adds delta (cents; negative withdraws) to the goal's current amount
+// in a single UPDATE, so concurrent contributions are all kept. Returns false
+// when no row changed: the goal is not in the org or would go below zero.
+func (r *GoalRepository) AddAmount(orgID, id uuid.UUID, delta int64) (bool, error) {
+	res := r.db.Model(&entities.Goal{}).
+		Where("organization_id = ? AND id = ? AND current_amount + ? >= 0", orgID, id, delta).
+		Update("current_amount", gorm.Expr("current_amount + ?", delta))
+	return res.RowsAffected > 0, res.Error
+}
+
 func (r *GoalRepository) Delete(orgID, id uuid.UUID) error {
 	res := r.db.Where("organization_id = ? AND id = ?", orgID, id).Delete(&entities.Goal{})
 	if res.Error != nil {

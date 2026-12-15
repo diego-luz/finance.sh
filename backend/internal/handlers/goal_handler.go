@@ -76,6 +76,25 @@ func (h *GoalHandler) Update(w http.ResponseWriter, r *http.Request) {
 	response.OK(w, item)
 }
 
+// Contribute POST /goals/{id}/contributions
+func (h *GoalHandler) Contribute(w http.ResponseWriter, r *http.Request) {
+	orgID := middlewares.OrgID(r.Context())
+	id, ok := urlUUID(w, r, "id")
+	if !ok {
+		return
+	}
+	var req dto.GoalContributionRequest
+	if fields, err := validator.BindJSON(r, &req); err != nil || len(fields) > 0 {
+		response.ValidationError(w, fields)
+		return
+	}
+	item, err := h.goals.Contribute(orgID, id, req.Amount)
+	if writeServiceError(w, err) {
+		return
+	}
+	response.OK(w, item)
+}
+
 // Delete DELETE /goals/{id}
 func (h *GoalHandler) Delete(w http.ResponseWriter, r *http.Request) {
 	orgID := middlewares.OrgID(r.Context())

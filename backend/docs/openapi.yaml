@@ -1762,6 +1762,30 @@ paths:
         '204': { description: Removida }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /goals/{id}/contributions:
+    parameters:
+      - $ref: '#/components/parameters/IdParam'
+    post:
+      tags: [Goals]
+      summary: Adiciona (ou retira) um valor da meta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GoalContributionRequest' }
+      responses:
+        '200':
+          description: Meta atualizada
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/Envelope'
+                  - properties:
+                      data: { $ref: '#/components/schemas/Goal' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
   /budgets:
     get:
       tags: [Budgets]
@@ -3010,7 +3034,7 @@ components:
         due_date: { type: string, format: date-time, nullable: true, description: Vencimento (opcional) }
         paid: { type: boolean }
         notes: { type: string, maxLength: 500 }
-        installments: { type: integer, minimum: 1, maximum: 420, description: "Parcelamento: ausente/1 = lançamento único; >1 gera N parcelas (uma por mês)" }
+        installments: { type: integer, minimum: 1, maximum: 420, description: "Parcelamento: ausente/1 = lançamento único; >1 gera N parcelas (uma por mês). Fora do cartão, paid vale só para a primeira parcela" }
         tag_ids:
           type: array
           description: "IDs de etiquetas da organização a anexar. IDs estrangeiros são ignorados; lista vazia/ausente limpa as etiquetas na atualização"
@@ -3229,6 +3253,11 @@ components:
         current_amount: { type: integer, format: int64 }
         deadline: { type: string, format: date-time, nullable: true }
         color: { type: string }
+    GoalContributionRequest:
+      type: object
+      required: [amount]
+      properties:
+        amount: { type: integer, format: int64, description: "Valor em centavos, somado ao acumulado; negativo retira" }
     Goal:
       type: object
       properties:

@@ -23,13 +23,13 @@ Sugira features abrindo uma
 - ✅ Screenshots + GIF de demonstração
 - ✅ CI publicando a imagem em `ghcr.io/diego-luz/finance-sh-app`
 - ✅ Testes de unidade no frontend (Vitest)
+- ✅ Testes de integração com Postgres no CI (lançamentos, parcelas, saldos, faturas e metas)
 
 ## v0.2 — Polish (próximo)
 
 - [ ] Página de aceite de convite no frontend
 - [ ] Notificações por usuário (hoje são da organização inteira)
 - [ ] Trilha de auditoria de eventos de segurança (logins, bloqueios, 2FA)
-- [ ] Testes de integração com Postgres no CI
 - [ ] Migração para React Router 7 e Tailwind 4
 - [ ] SQLite como opção para instalações leves (`DB_DRIVER=sqlite|postgres`)
 - [ ] Guias de deploy em `docs/` (Portainer, Coolify, Synology, Unraid)

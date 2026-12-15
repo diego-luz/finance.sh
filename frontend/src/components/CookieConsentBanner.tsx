@@ -16,9 +16,9 @@ export function CookieConsentBanner() {
     <div
       role="dialog"
       aria-label="Aviso de cookies"
-      className="fixed inset-x-0 bottom-0 z-[90] animate-fade-in p-3 sm:p-4"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-[90] animate-fade-in p-3 sm:p-4"
     >
-      <div className="mx-auto flex max-w-4xl flex-col gap-3 rounded-xl border border-gray-200 bg-white/95 p-4 shadow-card backdrop-blur dark:border-ink-border dark:bg-ink-surface/95 sm:flex-row sm:items-center">
+      <div className="pointer-events-auto mx-auto flex max-w-4xl flex-col gap-3 rounded-xl border border-gray-200 bg-white/95 p-4 shadow-card backdrop-blur dark:border-ink-border dark:bg-ink-surface/95 sm:flex-row sm:items-center">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <Cookie className="h-5 w-5" />
         </span>

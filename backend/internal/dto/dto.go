@@ -658,6 +658,11 @@ type GoalRequest struct {
 	Color         string     `json:"color" validate:"max=9"`
 }
 
+// GoalContributionRequest adds Amount (cents) to a goal; negative withdraws.
+type GoalContributionRequest struct {
+	Amount int64 `json:"amount" validate:"required"`
+}
+
 type GoalDTO struct {
 	ID            string     `json:"id"`
 	Name          string     `json:"name"`

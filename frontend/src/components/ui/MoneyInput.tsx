@@ -12,7 +12,10 @@ interface MoneyInputProps
   /** Plain decimal string ("1234,56"), as produced by `centsToInput`; '' when empty. */
   value: string;
   onChange: (value: string) => void;
-  /** Accept a minus sign, typed at either end; typing it again removes it. */
+  /**
+   * Accept a minus sign, typed at either end (typing it again removes it), and
+   * show a sign button: phones' decimal keypads have no minus key.
+   */
   allowNegative?: boolean;
 }
 
@@ -38,7 +41,7 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
         digits === display.replace(/\D/g, '');
       if (erasedSuffix) digits = digits.slice(0, -1);
 
-      const negative = allowNegative && (raw.match(/-/g) ?? []).length % 2 === 1;
+      const negative = allowNegative && (raw.match(/[-−]/g) ?? []).length % 2 === 1;
       const typed = digitsToCents(digits);
       if (typed !== 0) onChange(centsToInput(negative ? -typed : typed));
       // Erasing down to zero empties the field, while typing "0" keeps a zero.
@@ -54,12 +57,32 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(
       if (pasted !== 0 && Number.isSafeInteger(pasted)) onChange(centsToInput(pasted));
     };
 
+    const toggleSign = () => {
+      if (value.startsWith('-')) onChange(value.slice(1));
+      else if (value !== '0') onChange(`-${value}`);
+    };
+
     return (
       <Input
         ref={ref}
         inputMode="decimal"
         autoComplete="off"
         placeholder={placeholder ?? formatCurrency(0)}
+        rightAddon={
+          allowNegative && (
+            <button
+              type="button"
+              aria-label="Valor negativo"
+              aria-pressed={value.startsWith('-')}
+              // Keep the focus, and the phone's keypad, on the field.
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={toggleSign}
+              className="rounded-md px-1.5 py-1 text-sm font-medium text-gray-500 transition hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-ink-elevated"
+            >
+              +/−
+            </button>
+          )
+        }
         {...props}
         value={display}
         onChange={handleChange}

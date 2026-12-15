@@ -10,7 +10,10 @@ import { applyApiFieldErrors } from '@/lib/formErrors';
 
 const schema = z.object({
   category_id: z.string().min(1, 'Selecione uma categoria'),
-  amount: z.string().min(1, 'Informe o valor'),
+  amount: z
+    .string()
+    .min(1, 'Informe o valor')
+    .refine((v) => parseCurrencyToCents(v) > 0, 'O valor deve ser maior que zero'),
 });
 
 type FormValues = z.infer<typeof schema>;

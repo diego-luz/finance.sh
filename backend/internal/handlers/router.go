@@ -306,6 +306,7 @@ func NewRouter(d Deps) *chi.Mux {
 					r.Get("/{id}", goals.Get)
 					r.Put("/{id}", goals.Update)
 					r.Delete("/{id}", goals.Delete)
+					r.Post("/{id}/contributions", goals.Contribute)
 				})
 
 				r.Route("/budgets", func(r chi.Router) {

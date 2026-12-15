@@ -61,6 +61,8 @@ func writeServiceError(w http.ResponseWriter, err error) bool {
 		response.Error(w, http.StatusUnprocessableEntity, "invalid_installments", err.Error())
 	case errors.Is(err, services.ErrInstallmentTooSmall):
 		response.Error(w, http.StatusUnprocessableEntity, "installment_too_small", err.Error())
+	case errors.Is(err, services.ErrGoalWithdrawal):
+		response.Error(w, http.StatusUnprocessableEntity, "goal_withdrawal", err.Error())
 	case errors.Is(err, services.ErrTooManyRows):
 		response.Error(w, http.StatusUnprocessableEntity, "too_many_rows", err.Error())
 	case errors.Is(err, services.ErrEmptyImport):
