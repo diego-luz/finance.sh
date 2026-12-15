@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Modal, Input, Select, Button, ColorPicker, IconPicker } from '@/components/ui';
+import { Modal, Input, MoneyInput, Select, Button, ColorPicker, IconPicker } from '@/components/ui';
 import { useCreateAccount, useUpdateAccount } from '@/hooks';
 import { centsToInput, parseCurrencyToCents } from '@/lib/currency';
 import type { Account, AccountType } from '@/types';
@@ -115,13 +115,17 @@ export function AccountFormModal({ open, onClose, account }: Props) {
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Select label="Tipo" options={typeOptions} {...register('type')} />
-          <Input
-            label="Saldo inicial"
-            placeholder="0,00"
-            inputMode="decimal"
-            rightAddon="R$"
-            error={errors.initial_balance?.message}
-            {...register('initial_balance')}
+          <Controller
+            control={control}
+            name="initial_balance"
+            render={({ field }) => (
+              <MoneyInput
+                label="Saldo inicial"
+                error={errors.initial_balance?.message}
+                allowNegative
+                {...field}
+              />
+            )}
           />
         </div>
 

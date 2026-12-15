@@ -3,7 +3,7 @@ import { Minus, Plus, Sparkles, X as XIcon } from 'lucide-react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Modal, Input, Select, Button } from '@/components/ui';
+import { Modal, Input, MoneyInput, Select, Button } from '@/components/ui';
 import { AttachmentsSection } from '@/components/AttachmentsSection';
 import { TagPicker } from '@/components/forms/TagPicker';
 import { cn } from '@/lib/cn';
@@ -265,13 +265,12 @@ export function TransactionFormModal({ open, onClose, transaction }: Props) {
           )}
         />
 
-        <Input
-          label="Valor"
-          placeholder="0,00"
-          inputMode="decimal"
-          rightAddon="R$"
-          error={errors.amount?.message}
-          {...register('amount')}
+        <Controller
+          control={control}
+          name="amount"
+          render={({ field }) => (
+            <MoneyInput label="Valor" error={errors.amount?.message} {...field} />
+          )}
         />
 
         <Input

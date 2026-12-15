@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Modal, Input, Select, Button } from '@/components/ui';
+import { Modal, MoneyInput, Select, Button } from '@/components/ui';
 import { useCategories, useCreateBudget, useUpdateBudget } from '@/hooks';
 import { centsToInput, parseCurrencyToCents } from '@/lib/currency';
 import type { Budget } from '@/types';
@@ -38,6 +38,7 @@ export function BudgetFormModal({ open, onClose, budget, month, year }: Props) {
   const {
     register,
     handleSubmit,
+    control,
     reset,
     setError,
     getValues,
@@ -104,13 +105,16 @@ export function BudgetFormModal({ open, onClose, budget, month, year }: Props) {
             Crie ao menos uma categoria de despesa para definir orçamentos.
           </p>
         )}
-        <Input
-          label="Valor do orçamento"
-          placeholder="0,00"
-          inputMode="decimal"
-          rightAddon="R$"
-          error={errors.amount?.message}
-          {...register('amount')}
+        <Controller
+          control={control}
+          name="amount"
+          render={({ field }) => (
+            <MoneyInput
+              label="Valor do orçamento"
+              error={errors.amount?.message}
+              {...field}
+            />
+          )}
         />
       </form>
     </Modal>

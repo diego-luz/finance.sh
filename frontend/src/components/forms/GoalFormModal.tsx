@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { Modal, Input, Button, ColorPicker } from '@/components/ui';
+import { Modal, Input, MoneyInput, Button, ColorPicker } from '@/components/ui';
 import { useCreateGoal, useUpdateGoal } from '@/hooks';
 import { centsToInput, parseCurrencyToCents } from '@/lib/currency';
 import { toInputDate, toISODate } from '@/lib/date';
@@ -104,21 +104,27 @@ export function GoalFormModal({ open, onClose, goal }: Props) {
           {...register('name')}
         />
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Input
-            label="Valor alvo"
-            placeholder="0,00"
-            inputMode="decimal"
-            rightAddon="R$"
-            error={errors.target_amount?.message}
-            {...register('target_amount')}
+          <Controller
+            control={control}
+            name="target_amount"
+            render={({ field }) => (
+              <MoneyInput
+                label="Valor alvo"
+                error={errors.target_amount?.message}
+                {...field}
+              />
+            )}
           />
-          <Input
-            label="Valor atual"
-            placeholder="0,00"
-            inputMode="decimal"
-            rightAddon="R$"
-            error={errors.current_amount?.message}
-            {...register('current_amount')}
+          <Controller
+            control={control}
+            name="current_amount"
+            render={({ field }) => (
+              <MoneyInput
+                label="Valor atual"
+                error={errors.current_amount?.message}
+                {...field}
+              />
+            )}
           />
         </div>
         <Input

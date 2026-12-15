@@ -1,6 +1,7 @@
 export { Button } from './Button';
 export type { ButtonVariant, ButtonSize } from './Button';
 export { Input } from './Input';
+export { MoneyInput } from './MoneyInput';
 export { Select } from './Select';
 export { Card, CardHeader } from './Card';
 export { Badge } from './Badge';
